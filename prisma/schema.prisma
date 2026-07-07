@@ -1,0 +1,47 @@
+// Prisma schema — SQLite for zero-config local development.
+// To switch to Postgres for production, change provider + url below.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Frequency {
+  DAILY
+  WEEKDAYS
+  CUSTOM
+}
+
+model Habit {
+  id          String      @id @default(cuid())
+  name        String
+  icon        String      @default("🌱")
+  color       String      @default("moss") // "moss" | "ember"
+  frequency   Frequency   @default(DAILY)
+  // For CUSTOM frequency: comma-separated weekday numbers, 0=Sun..6=Sat, e.g. "1,3,5"
+  customDays  String?
+  targetCount Int         @default(1) // times per day, e.g. "drink water x8"
+  order       Int         @default(0)
+  archived    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  logs        HabitLog[]
+
+  @@index([order])
+}
+
+model HabitLog {
+  id        String   @id @default(cuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  // Date-only string "YYYY-MM-DD" — avoids timezone drift for day-based tracking
+  date      String
+  count     Int      @default(1)
+  createdAt DateTime @default(now())
+
+  @@unique([habitId, date])
+  @@index([date])
+}

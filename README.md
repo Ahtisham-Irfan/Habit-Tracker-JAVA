@@ -89,4 +89,4 @@ Opens a GUI at `localhost:5555` to browse/edit habits and logs directly.
 
 ## 📄 License
 
-Ahtisham-Irfan
+MIT
